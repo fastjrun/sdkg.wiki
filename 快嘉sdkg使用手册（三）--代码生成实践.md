@@ -14,7 +14,7 @@
 
 ### 1、快速实现
 
-#### 1 维护接口定义文件，重新生成接口代码和接口测试用例代码
+#### 1.1 维护接口定义文件，重新生成接口代码和接口测试用例代码
 
 经过初步分析，我们认为聚合数据邮编查询的三个接口可以用快嘉框架预定义的通用接口类型genericControllers在sdk中dtype固定为“json”的时候可以支持，因此我们先将这三个接口定义维护在接口定义文件中，即test-sdk-client.xml中，文件内容如下：
 ```
@@ -22,7 +22,7 @@
 <bundle>
 	<packets>
 		<packet class="packet.api.QueryAddressByPostcodeResponseBody"
-			parent="com.fastjrun.sdkg.packet.BaseResponseBody">
+			parent="com.fastjrun.packet.BaseResponseBody">
 			<field name="error_code" dataType="Integer" length="10"
 				canBeNull="false" remark="返回码" />
 			<object name="result"
@@ -43,7 +43,7 @@
 			</object>
 		</packet>
 		<packet class="packet.api.QueryPcdResponseBody"
-			parent="com.fastjrun.sdkg.packet.BaseResponseBody">
+			parent="com.fastjrun.packet.BaseResponseBody">
 			<field name="error_code" dataType="Integer" length="10"
 				canBeNull="false" remark="返回码" />
 			<list name="result"
@@ -69,7 +69,7 @@
 			</list>
 		</packet>
 		<packet class="packet.api.QueryPostcodeByAddressResponseBody"
-			parent="com.fastjrun.sdkg.packet.BaseResponseBody">
+			parent="com.fastjrun.packet.BaseResponseBody">
 			<field name="error_code" dataType="Integer" length="10"
 				canBeNull="false" remark="返回码" />
 			<object name="result"
@@ -93,7 +93,7 @@
 	<genericControllers>
 		<genericController name="PostcodeController"
 			path="/postcode/" clientName="PostcodeClient"
-			clientParent="com.fastjrun.sdkg.client.BaseGenericClient"
+			clientParent="com.fastjrun.client.BaseGenericClient"
 			remark="邮编查询" tags="邮编查询">
 			<service name="postcodeService" class="PostcodeRest">
 				<method name="query" version="" path="query"
@@ -154,7 +154,7 @@
 ```
 然后进入test-sdk目录，执行下面命令，重新生成代码
 `mvn clean package -Dsdkg.skip=false`
-#### 2 调整test-sdk的配置文件和pom中id为local的profile中对应的配置信息
+#### 1.2 调整test-sdk的配置文件和pom中id为local的profile中对应的配置信息
 src/main/resources/test-sdk-sdk.properties
 `test-sdk.genericUrlPre=${test-sdk.genericUrlPre}`
 pom.xml 中 test-sdk.genericUrlPre的值改为[http://v.juhe.cn](http://v.juhe.cn/)
@@ -335,7 +335,7 @@ pom.xml 中 test-sdk.genericUrlPre的值改为[http://v.juhe.cn](http://v.juhe.
 </project>
 ```
 
-####  3 参考test/data/PostcodeClient.properties中内容修改src/main/resources/testdata/local.properties中的测试数据
+#### 1.3 参考test/data/PostcodeClient.properties中内容修改src/main/resources/testdata/local.properties中的测试数据
 
 ![](https://fastjrun.github.io/res/pic/sdkg3/image2018-6-2%2021_3_45.png)
 
@@ -347,7 +347,7 @@ PostcodeClient.search.1={"q"\:"\u8F66\u9053\u6C9F","pagesize"\:10,"dtype"\:"json
 PostcodeClient.query.1={"postcode"\:"100089","pagesize"\:"10","dtype"\:"json","page"\:"1","key"\:"dca2ab6a470aadd432943755f1"}
 ```
 
-#### 4 调整src/test/resources/testng.xml中配置的测试类
+#### 1.4 调整src/test/resources/testng.xml中配置的测试类
 
 ```
 <?xml version="1.0" encoding="UTF-8"?>
@@ -364,21 +364,21 @@ PostcodeClient.query.1={"postcode"\:"100089","pagesize"\:"10","dtype"\:"json","p
 	</test>
 </suite>
 ```
-#### 5 参照本手册（二）对调整后的test-sdk进行调试，确认接口sdk可用。
+#### 1.5 参照本手册（二）对调整后的test-sdk进行调试，确认接口sdk可用。
 
 本次调整代码参见 [https://github.com/fastjrun/test-sdk/releases/tag/v1.1](https://github.com/fastjrun/test-sdk/releases/tag/v1.1)
 
 ### 2、重构优化
 
-#### 1 对接口和接口报文进行优化
+#### 2.1 对接口和接口报文进行优化
 
 重新分析聚合数据邮编查询的三个接口，我们发现它们会共用一个参数key，其次返回参数中均有error_code和reason参数，且多次观察返回结果为正常的时候error_code为0。据此我们抽象出一个新的抽象类com.alibaba.testsdk.client.BasePostcodeClient如下，该类文件我们放在src/main/otherjava目录下
 ```
 package com.alibaba.testsdk.client;
 import java.util.Map;
 import java.util.ResourceBundle;
-import com.fastjrun.sdkg.client.BaseGenericClient;
-import com.fastjrun.sdkg.common.CodeException;
+import com.fastjrun.client.BaseGenericClient;
+import com.fastjrun.common.CodeException;
 import net.sf.json.JSONObject;
 /**
  * 注意：邮编查询接口访问抽象类
@@ -428,7 +428,7 @@ public abstract class BasePostcodeClient extends BaseGenericClient {
 
 ```
 package com.alibaba.testsdk.packet;
-import com.fastjrun.sdkg.packet.BaseResponseBody;
+import com.fastjrun.packet.BaseResponseBody;
 public abstract class BasePostcodeResponseBody extends BaseResponseBody {
 	/**
 	 * 返回说明
@@ -455,7 +455,7 @@ public abstract class BasePostcodeResponseBody extends BaseResponseBody {
 }
 ```
 
-#### 2 维护接口定义文件，重新生成接口代码和接口测试用例代码
+#### 2.2 维护接口定义文件，重新生成接口代码和接口测试用例代码
 
 分析通过邮编查询对应的地名接口返回报文定义和根据相关条件查询符合条件地区的邮编接口返回报文定义一致，也就是说我们在接口定义文件中可以复用。
 
@@ -568,7 +568,7 @@ public abstract class BasePostcodeResponseBody extends BaseResponseBody {
 然后进入test-sdk目录，执行下面命令，重新生成代码
 `mvn clean package -Dsdkg.skip=false`
 
-#### 2 调整test-sdk的配置文件和pom中id为local的profile中对应的配置信息
+#### 2.3 调整test-sdk的配置文件和pom中id为local的profile中对应的配置信息
 
 src/main/resources/test-sdk-sdk.properties
 ```
@@ -753,7 +753,7 @@ pom.xml 中增加test-sdk.key，其值设置为dca2ab6a470aadd432943755f1
 	</properties>
 </project>
 ```
-####  3 参考test/data/PostcodeClient.properties中内容修改src/main/resources/testdata/local.properties中的测试数据
+#### 2.3 参考test/data/PostcodeClient.properties中内容修改src/main/resources/testdata/local.properties中的测试数据
 
 ![](https://fastjrun.github.io/res/pic/sdkg3/image2018-6-2%2022_41_43.png)
 
@@ -764,8 +764,59 @@ PostcodeClient.search.1={"q"\:"\u8F66\u9053\u6C9F","pagesize"\:10,"dtype"\:"json
 PostcodeClient.query.1={"postcode"\:"100089","pagesize"\:"10","dtype"\:"json","page"\:"1"}
 ```
 
-#### 4  参照本手册（二）对调整后的test-sdk进行调试，确认接口sdk可用。
+#### 2.4  参照本手册（二）对调整后的test-sdk进行调试，确认接口sdk可用。
 
 本次调整代码参见 [https://github.com/fastjrun/test-sdk/releases/tag/v1.2](https://github.com/fastjrun/test-sdk/releases/tag/v1.2)
 
-### 3、现在你可以拿你熟悉的任意接口系统试试了
+### 3、基于接口定义文档做一个模拟的接口系统
+
+#### 3.1  进入手册（一）中提到的sdkg-helper项目中的api-mock目录
+    #确认api-mock下的文件
+	tree /F
+    api-mock
+    │  pom.xml
+    │
+    └─src
+        └─main
+            └─otherjava
+                └─com
+                    └─fastjrun
+                        └─demo
+                                FastjrunApplication.java
+
+api-mock目录下只有两个文件及其组织关系如上所示。
+
+#### 3.2  把test-sdk的接口定义文件test-sdk-client.xml拷贝的api-mock目录
+
+#### 3.3  修改api-mock目录下的pom.xml文件
+    <plugin>
+    	<groupId>com.fastjrun.share</groupId>
+    	<artifactId>sdkg-helper</artifactId>
+    	<version>${sdkg.version}</version>
+    	<executions>
+    		<execution>
+    			<id>initialize phase</id>
+    			<phase>initialize</phase>
+    			<goals>
+    				<goal>bundleMockgc</goal>
+    			</goals>
+    			<configuration>
+    				<!--
+    				<bundleFiles>../app-client.xml,../generic-client.xml,../api-client.xml</bundleFiles>
+    				-->
+    				<bundleFiles>test-sdk-client.xml</bundleFiles>
+    				<bundleMockDir>.</bundleMockDir>
+    				<packagePrefix>com.alibaba.testsdk.</packagePrefix>
+    			</configuration>
+    		</execution>
+    	</executions>
+    </plugin>
+如上插件的bundleFiles修改为test-sdk-client.xml
+
+#### 3.4  生成接口模拟系统
+    mvn clean package -Dbmgc.skip=false
+    java -jar target/api-mock.jar
+用浏览器访问http://localhost:8080/swagger-ui.html显示如下
+![](https://fastjrun.github.io/res/pic/sdkg3/apimock.png)
+
+### 4、现在你可以拿你熟悉的任意接口系统试试了

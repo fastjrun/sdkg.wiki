@@ -786,7 +786,9 @@ PostcodeClient.query.1={"postcode"\:"100089","pagesize"\:"10","dtype"\:"json","p
 
 api-mock目录下只有两个文件及其组织关系如上所示。
 
-#### 3.2  把test-sdk的接口定义文件test-sdk-client.xml拷贝的api-mock目录
+#### 3.2  把test-sdk的接口定义文件test-sdk-client.xml拷贝到api-mock目录
+
+**备注**：这里的test-sdk-client.xml指得是优化前的版本。
 
 #### 3.3  修改api-mock目录下的pom.xml文件
     <plugin>

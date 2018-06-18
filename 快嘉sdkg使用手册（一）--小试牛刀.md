@@ -1,13 +1,16 @@
-# 快嘉sdkg使用手册
+# # 快嘉sdkg使用手册
 快嘉sdkg是一个maven插件，工程师可以用来生成接口sdk代码和基于testng框架的接口测试用例代码，该sdk代码可以直接用于实际项目中使用，接口测试用例代码可直接用于研发过程的联调、自动化测试和冒烟测试。
+快嘉sdkg项目地址：https://github.com/fastjrun/sdkg
+## 快嘉sdkg项目结构说明
+![](https://fastjrun.github.io/res/pic/sdkg1/project_structure.png)
 
 ## 前提
-os：win7 64bit  
-user：Adminstrator  
-jdk：1.8  
-maven：apache-maven-3.2.2    
-具体环境信息可参看下图  
-![image](http://upload-images.jianshu.io/upload_images/1590833-b41a398a726d8329.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+os：win7 64bit
+user：Adminstrator
+jdk：1.8
+maven：apache-maven-3.2.2
+具体环境信息可参看下图
+![](https://fastjrun.github.io/res/pic/sdkg1/env.png)
 
 ## 快嘉sdkg安装
 下载源码并安装到本地maven仓库
@@ -16,11 +19,12 @@ git clone https://github.com/fastjrun/sdkg.git
 cd sdkg
 mvn clean install
 ```
-安装成功后显示如下图，这个过程可能会比较慢也可能会中断，多执行几遍就好了。  
-![image](http://upload-images.jianshu.io/upload_images/1590833-44fc78551088c9aa.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+安装成功后显示如下图，这个过程可能会比较慢也可能会中断，多执行几遍就好了。
+![](https://fastjrun.github.io/res/pic/sdkg1/sdkg_success.png)
 
-至此，sdkg-helper代码生成Maven插件和single-sdk-archetype快嘉sdk脚手架就生成好了，且被安装到本地maven仓库（C:\Users\Administrator\.m2\repository）如下图所示，红框圈起来的就是刚才安装的sdkg相关jar包和pom。  
-![image](http://upload-images.jianshu.io/upload_images/1590833-21de3061d8f71b9f.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+至此，sdkg-helper代码生成Maven插件和single-sdk-archetype快嘉sdk脚手架就生成好了，且被安装到本地maven仓库（C:\Users\Administrator\.m2\repository）如下图所示，红框圈起来的就是刚才安装的sdkg相关jar包和pom。
+![](https://fastjrun.github.io/res/pic/sdkg1/sdkg_localres.png)
+
 另外，打开本地maven仓库（C:\Users\Administrator\.m2\repository）下的archetype-catalog.xml
 ```
 <?xml version="1.0" encoding="UTF-8"?>
